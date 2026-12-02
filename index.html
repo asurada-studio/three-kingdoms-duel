@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#08090b">
+<title>삼국지 일기토 · Three Kingdoms Duel</title>
+<meta name="description" content="한 자루 칼, 한 번의 숨. 관우·여포·조운·장비·마초·하후돈으로 천하제일을 가리는 턴제 심리전 무투 게임.">
+<meta property="og:title" content="삼국지 일기토 · Three Kingdoms Duel">
+<meta property="og:description" content="공격·강공·방어·계략의 심리전과 한 순간의 일격. 천하제일 무투회에 도전하라.">
+<meta property="og:image" content="assets/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b0d10'/%3E%3Ctext x='32' y='46' font-size='40' font-family='serif' fill='%23d9b46b' text-anchor='middle'%3E武%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div id="app">
+
+  <!-- ================= TITLE ================= -->
+  <section id="screen-title" class="screen active" aria-label="타이틀">
+    <div class="title-bg" style="background-image:url('assets/bg-arena.webp')"></div>
+    <div class="title-shade"></div>
+    <div class="top-tools">
+      <button class="chip" id="btn-lang" aria-label="language">한 / EN</button>
+      <button class="chip" id="btn-sound" aria-label="sound">♪ ON</button>
+    </div>
+    <div class="title-wrap">
+      <div class="seal">一騎討</div>
+      <h1 class="logo">
+        <span class="logo-cn">三國志</span>
+        <span class="logo-sub" data-i18n="logoSub">일기토</span>
+      </h1>
+      <p class="tagline" data-i18n="tagline">한 자루 칼, 한 번의 숨. 천하제일을 가린다.</p>
+
+      <div class="title-menu">
+        <button class="btn primary" id="btn-tournament">
+          <span class="btn-ico">⚔</span>
+          <span><b data-i18n="modeTournament">천하제일 무투회</b><small data-i18n="modeTournamentSub">여덟 강자를 연파하라</small></span>
+        </button>
+        <button class="btn" id="btn-endless">
+          <span class="btn-ico">∞</span>
+          <span><b data-i18n="modeEndless">무한 연전</b><small data-i18n="modeEndlessSub">쓰러질 때까지 연승을 쌓아라</small></span>
+        </button>
+        <button class="btn ghost" id="btn-help">
+          <span class="btn-ico">?</span>
+          <span><b data-i18n="howTo">조작법 · 상성 안내</b></span>
+        </button>
+      </div>
+
+      <div class="records">
+        <span><span data-i18n="bestStreak">최고 연승</span><b id="rec-streak">0</b></span>
+        <span><span data-i18n="clears">무투회 제패</span><b id="rec-clears">0</b></span>
+        <span><span data-i18n="bestRounds">최단 결투</span><b id="rec-rounds">–</b></span>
+      </div>
+    </div>
+    <div class="credit">THREE KINGDOMS · DUEL — Chapter I</div>
+  </section>
+
+  <!-- ================= SELECT ================= -->
+  <section id="screen-select" class="screen" aria-label="장수 선택">
+    <header class="sub-header">
+      <button class="chip" id="btn-select-back">‹ <span data-i18n="back">뒤로</span></button>
+      <h2 data-i18n="chooseWarrior">장수를 선택하라</h2>
+      <span class="mode-label" id="select-mode-label"></span>
+    </header>
+    <div class="select-body">
+      <div class="roster" id="roster"></div>
+      <aside class="detail" id="detail">
+        <div class="detail-empty" data-i18n="detailEmpty">장수를 고르면<br>무력과 필살기가 나타난다</div>
+      </aside>
+    </div>
+    <footer class="select-footer">
+      <button class="btn primary big" id="btn-start" disabled><b data-i18n="enterArena">출전</b></button>
+    </footer>
+  </section>
+
+  <!-- ================= BATTLE ================= -->
+  <section id="screen-battle" class="screen" aria-label="대결">
+    <div class="battle-bg" id="battle-bg"></div>
+    <div class="battle-shade"></div>
+
+    <header class="battle-top">
+      <div class="round-info"><span id="stage-label">제 1 경기</span><span class="dot">·</span><span id="mode-label"></span></div>
+      <div class="round-no">ROUND <b id="round-no">1</b></div>
+      <button class="chip small" id="btn-battle-help" aria-label="help">?</button>
+      <button class="chip small" id="btn-quit" aria-label="quit">✕</button>
+    </header>
+
+    <div class="fighters">
+      <div class="fighter player" id="fighter-player">
+        <div class="portrait">
+          <img id="p-img" alt="">
+          <div class="frame"></div>
+          <div class="plate"><span class="fname" id="p-name"></span><span class="ftitle" id="p-title"></span></div>
+        </div>
+        <div class="bars">
+          <div class="bar hp" id="p-hp-bar"><div class="trail" id="p-hp-trail"></div><div class="fill" id="p-hp-fill"></div><span class="bar-txt" id="p-hp-txt"></span></div>
+          <div class="bar en" id="p-en-bar"><div class="fill" id="p-en-fill"></div><span class="bar-txt" id="p-en-txt"></span></div>
+          <div class="status" id="p-status"></div>
+        </div>
+      </div>
+
+      <div class="center-mark" id="center-mark"><span id="round-seal">一</span></div>
+
+      <div class="fighter enemy" id="fighter-enemy">
+        <div class="portrait">
+          <img id="e-img" alt="">
+          <div class="frame"></div>
+          <div class="plate"><span class="fname" id="e-name"></span><span class="ftitle" id="e-title"></span></div>
+        </div>
+        <div class="bars">
+          <div class="bar hp" id="e-hp-bar"><div class="trail" id="e-hp-trail"></div><div class="fill" id="e-hp-fill"></div><span class="bar-txt" id="e-hp-txt"></span></div>
+          <div class="bar en" id="e-en-bar"><div class="fill" id="e-en-fill"></div><span class="bar-txt" id="e-en-txt"></span></div>
+          <div class="status" id="e-status"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tell" id="tell"><span class="tell-ico" id="tell-ico">·</span><span id="tell-text"></span></div>
+    <div class="log" id="log" aria-live="polite"></div>
+
+    <div class="actions" id="actions">
+      <button class="act" data-act="attack"><span class="key">1</span><span class="ico">⚔</span><span class="lab" data-i18n="attack">공격</span><span class="cost"></span></button>
+      <button class="act" data-act="heavy"><span class="key">2</span><span class="ico">💥</span><span class="lab" data-i18n="heavy">강공</span><span class="cost" data-i18n="cost60">기력 60</span></button>
+      <button class="act" data-act="guard"><span class="key">3</span><span class="ico">🛡</span><span class="lab" data-i18n="guard">방어</span><span class="cost"></span></button>
+      <button class="act" data-act="tactic"><span class="key">4</span><span class="ico">🎭</span><span class="lab" data-i18n="tactic">계략</span><span class="cost"></span></button>
+      <button class="act" data-act="skill" id="act-skill"><span class="key">Q</span><span class="ico">✦</span><span class="lab" id="skill-label">필살기</span><span class="cost" data-i18n="cost100">기력 100</span></button>
+    </div>
+
+    <div class="qte hidden" id="qte">
+      <div class="qte-label" id="qte-label">일격의 순간 — 화면을 탭!</div>
+      <div class="qte-track" id="qte-track">
+        <div class="qte-zone" id="qte-zone"></div>
+        <div class="qte-perfect" id="qte-perfect"></div>
+        <div class="qte-needle" id="qte-needle"></div>
+      </div>
+      <div class="qte-hint" data-i18n="qteHint">금색 구간에서 Space · 클릭 · 터치</div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="overlay" id="battle-overlay">
+      <div class="sheet" id="overlay-sheet"></div>
+    </div>
+  </section>
+
+  <!-- ================= HELP ================= -->
+  <div class="overlay" id="help-overlay">
+    <div class="sheet">
+      <div class="eyebrow">HOW TO DUEL</div>
+      <h3 data-i18n="howTo">조작법 · 상성</h3>
+      <div class="help-grid" id="help-body"></div>
+      <div class="menu">
+        <button class="btn primary" id="btn-help-close"><b data-i18n="close">닫기</b></button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
