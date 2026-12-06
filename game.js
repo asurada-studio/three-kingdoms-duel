@@ -375,6 +375,7 @@
 
   function showScreen(name) {
     Object.keys(screens).forEach((k) => screens[k].classList.toggle('active', k === name));
+    document.body.classList.toggle('ad-on', name === 'title');
     if (name === 'title') refreshRecords();
     if (name === 'select') renderRoster();
   }
