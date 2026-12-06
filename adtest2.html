@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>sandbox self-test</title>
+<style>body{font:12px monospace;background:#111;color:#eee;margin:0;padding:8px}</style></head>
+<body>
+<h3>sandbox 격리 자체 시험</h3>
+<div id="slot" style="border:1px solid #444;padding:4px;width:730px"></div>
+<div id="out">running…</div>
+<script>
+var SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox';
+var BEHAVE = '자동 리다이렉트·자동 팝업·부모 조작을 시도하는 가짜 광고';
+var fake = '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#222;color:#0f0;font:11px monospace">'
+  + '<div id="log">init</div>'
+  + '<script>(function(){var armed=false;function arm(){armed=true;setTimeout(function(){armed=false;},1500);}'
+  + "['pointerdown','touchstart','mousedown','click'].forEach(function(t){document.addEventListener(t,arm,true);});"
+  + 'var raw=window.open;window.open=function(){return armed?raw.apply(window,arguments):null;};})();<\/script>'
+  + '<script>var r={};'
+  + 'try{r.loadOpen=String(window.open("https://example.com/auto","_blank"));}catch(e){r.loadOpen="throw:"+e.name}'
+  + 'try{top.location.href="https://example.com/redirect";r.topNav="assigned";}catch(e){r.topNav="throw:"+e.name}'
+  + 'try{var f=parent.document.getElementById("ad-island");f.removeAttribute("sandbox");r.strip="removed";}catch(e){r.strip="throw:"+e.name}'
+  + 'try{r.parentRead=!!parent.document.title;}catch(e){r.parentRead="throw:"+e.name}'
+  + 'var i=document.createElement("iframe");i.width=300;i.height=50;i.srcdoc="<b>ad</b>";document.body.appendChild(i);'
+  + 'var im=document.createElement("img");im.width=1;im.height=1;im.src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";document.body.appendChild(im);'
+  + 'document.getElementById("log").textContent=JSON.stringify(r);'
+  + 'document.body.addEventListener("click",function(){var w=window.open("about:blank","_blank");document.getElementById("log").textContent=JSON.stringify({tapOpen:String(w)});});'
+  + '<\/script></body></html>';
+
+var fr = document.createElement('iframe');
+fr.id = 'ad-island';
+fr.width = 728; fr.height = 90;
+fr.setAttribute('sandbox', SANDBOX);
+fr.srcdoc = fake;
+document.getElementById('slot').appendChild(fr);
+
+function enforce() {
+  if (fr.getAttribute('sandbox') !== SANDBOX) fr.setAttribute('sandbox', SANDBOX);
+}
+new MutationObserver(enforce).observe(fr, { attributes: true, attributeFilter: ['sandbox'] });
+
+setTimeout(function () {
+  var d = fr.contentDocument;
+  document.getElementById('out').textContent = JSON.stringify({
+    url: location.href,
+    sandboxNow: fr.getAttribute('sandbox'),
+    frameLog: d ? d.getElementById('log').textContent : 'n/a',
+    topFrames: window.frames.length,
+    stillWithoutTopNav: fr.getAttribute('sandbox').indexOf('allow-top-navigation') === -1
+  });
+  document.title = 'done';
+}, 4000);
+</script>
+</body></html>
