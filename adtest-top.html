@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>ad test (top level)</title>
+<style>body{font:13px monospace;background:#111;color:#eee;margin:0;padding:8px}</style></head>
+<body>
+<h3>A: top-level 원본 코드</h3>
+<div id="a" style="min-height:100px;border:1px solid #444"></div>
+<div id="status" style="color:#7f7">…</div>
+<script>
+(function () {
+  var html = '<scr' + 'ipt>atOptions = {"key":"948d1f2b91d390c8e9e7a01e2808f233","format":"iframe","height":90,"width":728,"params":{}};</scr' + 'ipt><scr' + 'ipt data-cfasync="false" src="https://bauval.org/22/948d1f2b91d390c8e9e7a01e2808f233"></scr' + 'ipt>';
+  document.write(html);
+})();
+setTimeout(function () {
+  var els = document.body.querySelectorAll('iframe, ins, img, a[href]');
+  document.getElementById('status').textContent = 'url=' + location.href + ' elements=' + els.length + ' frames=' + window.frames.length;
+}, 9000);
+</script>
+</body></html>

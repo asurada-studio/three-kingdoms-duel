@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>ad test (iframe variants)</title>
+<style>body{font:13px monospace;background:#111;color:#eee;margin:0;padding:8px}
+.slot{border:1px solid #444;margin:6px 0;padding:4px;min-height:100px}
+.res{color:#7f7}</style></head>
+<body>
+<h3>B: srcdoc + sandbox</h3>
+<div class="slot" id="b"><div id="b-slot"></div><div class="res" id="b-res">…</div></div>
+
+<h3>C: srcdoc, no sandbox</h3>
+<div class="slot" id="c"><div id="c-slot"></div><div class="res" id="c-res">…</div></div>
+
+<h3>D: separate ad-frame.html + sandbox</h3>
+<div class="slot" id="d"><div id="d-slot"></div><div class="res" id="d-res">…</div></div>
+
+<script>
+var KEY = '948d1f2b91d390c8e9e7a01e2808f233', W = 728, H = 90;
+var S = '<' + 'scr' + 'ipt', E = '<' + '/scr' + 'ipt' + '>';
+function doc(key) {
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>'
+    + S + '>atOptions={"key":"' + key + '","format":"iframe","height":' + H + ',"width":' + W + ',"params":{}};' + E
+    + S + ' data-cfasync="false" src="https://bauval.org/22/' + key + '">' + E
+    + '</body></html>';
+}
+function mount(id, sandbox, useFile) {
+  var fr = document.createElement('iframe');
+  fr.width = W; fr.height = H;
+  if (sandbox) fr.setAttribute('sandbox', sandbox);
+  if (useFile) fr.src = 'ad-frame.html?key=' + KEY;
+  else fr.srcdoc = doc(KEY);
+  document.getElementById(id + '-slot').appendChild(fr);
+  setTimeout(function () {
+    var r = 'no fill';
+    try {
+      var d = fr.contentDocument;
+      if (d) {
+        var els = d.querySelectorAll('iframe, ins, img, a[href]');
+        r = 'elements=' + els.length + ' innerFrames=' + fr.contentWindow.frames.length
+          + ' bodyLen=' + d.body.innerHTML.length;
+      }
+    } catch (e) { r = 'inaccessible: ' + e; }
+    document.getElementById(id + '-res').textContent = r;
+    document.title = 'done';
+  }, 9000);
+}
+mount('b', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox', false);
+mount('c', null, false);
+mount('d', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox', true);
+</script>
+</body></html>

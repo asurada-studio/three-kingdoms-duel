@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>ad-frame test</title></head><body>
+<script>
+var q = location.search.replace(/^\?/, '');
+var KEY = (q.split('key=')[1] || '').split('&')[0] || '948d1f2b91d390c8e9e7a01e2808f233';
+var S = '<' + 'scr' + 'ipt', E = '<' + '/scr' + 'ipt' + '>';
+document.write(S + '>atOptions={"key":"' + KEY + '","format":"iframe","height":90,"width":728,"params":{}};' + E
+  + S + ' data-cfasync="false" src="https://bauval.org/22/' + KEY + '">' + E);
+</script>
+</body></html>
