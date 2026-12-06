@@ -669,4 +669,5 @@ kbd { display: inline-block; padding: 1px 6px; border: 1px solid rgba(255,255,25
 }
 @media (min-width: 820px) { .ad-frame { width: 728px; height: 90px; } }
 body.ad-on #ad-sponsor { display: flex; }
+.ad-sponsor.no-fill { display: none !important; }
 body.ad-on .credit { display: none; }
